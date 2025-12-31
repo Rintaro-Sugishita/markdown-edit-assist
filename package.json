@@ -1,0 +1,51 @@
+{
+  "name": "markdown-edit-assist",
+  "displayName": "Markdown Edit Assist",
+  "description": "Jump to files referenced by @import in Markdown or toggle text color.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "publisher": "rintaro-sugishita",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rintaro-Sugishita/markdown-edit-assist"
+  },
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+     "commands": [
+    {
+      "command": "markdownImportJump.changeTextColor",
+      "title": "Markdown: Change Text Color"
+    }
+  ],
+  "keybindings": [
+    {
+      "command": "markdownImportJump.changeTextColor",
+      "key": "ctrl+alt+c",
+      "when": "editorTextFocus && editorLangId == markdown"
+    }
+  ],
+  "configuration": {
+    "title": "Markdown Color Toggle",
+    "properties": {
+      "markdownColorToggle.colors": {
+        "type": "array",
+        "default": ["red", "blue", "green","orange"],
+        "description": "Selectable text color candidates"
+      }
+    }
+  }
+  },
+  "scripts": {
+    "compile": "tsc -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
