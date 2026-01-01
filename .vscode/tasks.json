@@ -1,0 +1,32 @@
+{
+    "tasks": [
+        {
+            "label": "compile",
+            "type": "shell",
+            "command": "npm run compile"
+        },
+        {
+            "label": "pack",
+            "type": "shell",
+            "command": "vsce package"
+        },
+        {
+            "label": "pre pack",
+            "type": "shell",
+            "command": "npm install -g @vscode/vsce"
+        },
+        {
+            "label": "Run VSCode Extension",
+            "type": "shell",
+            "command": "code",
+            "args": [
+                "--extensionDevelopmentPath=${workspaceFolder}"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

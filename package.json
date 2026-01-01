@@ -2,7 +2,7 @@
   "name": "markdown-edit-assist",
   "displayName": "Markdown Edit Assist",
   "description": "Jump to files referenced by @import in Markdown or toggle text color.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -18,21 +18,21 @@
   "contributes": {
      "commands": [
     {
-      "command": "markdownImportJump.changeTextColor",
+      "command": "markdown-edit-assist.changeTextColor",
       "title": "Markdown: Change Text Color"
     }
   ],
   "keybindings": [
     {
-      "command": "markdownImportJump.changeTextColor",
+      "command": "markdown-edit-assist.changeTextColor",
       "key": "ctrl+alt+c",
       "when": "editorTextFocus && editorLangId == markdown"
     }
   ],
   "configuration": {
-    "title": "Markdown Color Toggle",
+    "title": "markdown-edit-assist",
     "properties": {
-      "markdownColorToggle.colors": {
+      "markdown-edit-assist.colors": {
         "type": "array",
         "default": ["red", "blue", "green","orange"],
         "description": "Selectable text color candidates"

@@ -4,71 +4,9 @@ import * as fs from "fs";
 
 export function activate(context: vscode.ExtensionContext) {
 
-
   const provider: vscode.DocumentLinkProvider = {
-    provideDocumentLinks(document) {
-      const links: vscode.DocumentLink[] = [];
-      const editor = vscode.window.activeTextEditor;
-      if (!editor || editor.document.uri.toString() !== document.uri.toString()) {
-        return links;
-      }
-      const cursor = editor.selection.active;
-      const text = document.getText();
-
-      // @import "xxx" or @import 'xxx'
-      const regex = /@import\s+["']([^"']+)["']/g;
-
-      let match: RegExpExecArray | null;
-      while ((match = regex.exec(text)) !== null) {
-        const importPath = match[1];
-
-        const start = document.positionAt(match.index);
-        const end = document.positionAt(match.index + match[0].length);
-
-        const fullMatch = match[0];
-
-        const fullStart = match.index;
-
-        // "path" の開始位置を計算
-        const pathStart =
-          fullStart + fullMatch.indexOf(importPath);
-        const pathEnd = 
-          pathStart + importPath.length;
-
-        const baseDir = path.dirname(document.uri.fsPath);
-        const targetPath = path.resolve(baseDir, importPath);
-
-        const targetUri = vscode.Uri.file(targetPath);
-        const range = new vscode.Range(
-              document.positionAt(pathStart),
-              document.positionAt(pathEnd)
-            );
-
-        // // --- 条件①：カーソルがこの Range 内にあるか ---
-        // if (!range.contains(cursor)) {
-        //   continue;
-        // }
-
-        // // --- 条件②：ファイルが存在するか ---
-        // const resolvedPath = path.resolve(baseDir, importPath);
-
-        // if (!fs.existsSync(resolvedPath)) {
-        //   console.log(`File does not exist: ${resolvedPath}`);
-        //   continue;
-        // }
-        
-        links.push(
-          new vscode.DocumentLink(
-            range,
-            targetUri
-          )
-        );
-      }
-
-      return links;
-    }    
+    provideDocumentLinks 
   };
-
 
   context.subscriptions.push(
     vscode.languages.registerDocumentLinkProvider(
@@ -76,73 +14,94 @@ export function activate(context: vscode.ExtensionContext) {
       provider
     )
   );
-  
-  // const disposable = vscode.commands.registerCommand(
-  //   "markdownImportJump.changeTextColor",
-  //   async () => {
-  //     const editor = vscode.window.activeTextEditor;
-  //     if (!editor) {
-  //       return;
-  //     }
 
-  //     const selection = editor.selection;
-  //     if (selection.isEmpty) {
-  //       vscode.window.showInformationMessage("テキストを選択してください");
-  //       return;
-  //     }
-
-  //     const selectedText = editor.document.getText(selection);
-
-  //     // とりあえず固定色（後で選択式にできる）
-  //     // const color = "red";
-  //     const color = await vscode.window.showQuickPick(
-  //       ["red", "blue", "green", "orange"],
-  //       { placeHolder: "文字色を選択" }
-  //     );
-
-  //     const replaced = `<span style="color:${color}">${selectedText}</span>`;
-
-  //     editor.edit(editBuilder => {
-  //       editBuilder.replace(selection, replaced);
-  //     });
-  //   }
-  // );
-
-  // context.subscriptions.push(disposable);
-  // vscode.window.onDidChangeTextEditorSelection(() => {
-  //   vscode.commands.executeCommand("editor.action.detectLinks");
-  // });
-
-  // const watcher = vscode.workspace.createFileSystemWatcher("**/*");
-
-  // watcher.onDidCreate(() => {
-  //   vscode.commands.executeCommand("editor.action.detectLinks");
-  // });
-
-  // watcher.onDidDelete(() => {
-  //   vscode.commands.executeCommand("editor.action.detectLinks");
-  // });
-
-
-context.subscriptions.push(
-  vscode.commands.registerCommand(
-    "markdownImportJump.changeTextColor",
-    () => toggleColor()
-  )
-);
-
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "markdown-edit-assist.changeTextColor",
+      () => toggleColor()
+    )
+  );
 
 }
 
-export function deactivate() {}
+export function deactivate() { }
 
+/**
+ * provide a link for '@import "xxx"'
+ * @param document 
+ * @returns 
+ */
+function provideDocumentLinks(document: vscode.TextDocument) {
+  const links: vscode.DocumentLink[] = [];
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || editor.document.uri.toString() !== document.uri.toString()) {
+    return links;
+  }
+  const cursor = editor.selection.active;
+  const text = document.getText();
 
+  // @import "xxx" or @import 'xxx'
+  const regex = /@import\s+["']([^"']+)["']/g;
+
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(text)) !== null) {
+    const importPath = match[1];
+
+    const start = document.positionAt(match.index);
+    const end = document.positionAt(match.index + match[0].length);
+
+    const fullMatch = match[0];
+
+    const fullStart = match.index;
+
+    // "path"
+    const pathStart =
+      fullStart + fullMatch.indexOf(importPath);
+    const pathEnd =
+      pathStart + importPath.length;
+
+    const baseDir = path.dirname(document.uri.fsPath);
+    const targetPath = path.resolve(baseDir, importPath);
+
+    const targetUri = vscode.Uri.file(targetPath);
+    const range = new vscode.Range(
+      document.positionAt(pathStart),
+      document.positionAt(pathEnd)
+    );
+
+    // // --- 条件①：カーソルがこの Range 内にあるか ---
+    // if (!range.contains(cursor)) {
+    //   continue;
+    // }
+
+    // // --- 条件②：ファイルが存在するか ---
+    // const resolvedPath = path.resolve(baseDir, importPath);
+
+    // if (!fs.existsSync(resolvedPath)) {
+    //   console.log(`File does not exist: ${resolvedPath}`);
+    //   continue;
+    // }
+
+    links.push(
+      new vscode.DocumentLink(
+        range,
+        targetUri
+      )
+    );
+  }
+
+  return links;
+}
+
+/**
+ * toggle text color by wrapping/unwrapping with <span style="color:..."> </span>
+ * @returns 
+ */
 function toggleColor() {
   const editor = vscode.window.activeTextEditor;
   if (!editor) return;
 
   const selection = editor.selection;
-  // if (selection.isEmpty) return;
 
   const document = editor.document;
   let selectedText: string;
@@ -164,8 +123,8 @@ function toggleColor() {
       prefix = matchPrefix[1];      // "- " や "  - "
       selectedText = matchPrefix[2];  // 箇条書きの中身
       targetRange = new vscode.Range(
-          line.range.start.translate(0, prefix.length),
-          line.range.end
+        line.range.start.translate(0, prefix.length),
+        line.range.end
       );
     } else {
       selectedText = text;
@@ -173,9 +132,9 @@ function toggleColor() {
     }
 
   } else {
-      // 通常の選択範囲
-      selectedText = document.getText(selection);
-      targetRange = selection;
+    // 通常の選択範囲
+    selectedText = document.getText(selection);
+    targetRange = selection;
   }
 
   const spanRegex =
@@ -192,33 +151,19 @@ function toggleColor() {
       const colors =
         vscode.workspace
           .getConfiguration()
-          .get<string[]>("markdownColorToggle.colors") ?? [];
+          .get<string[]>("markdown-edit-assist.colors") ?? [];
 
       if (colors.length === 0) return;
 
-      const pickedColor = await vscode.window.showQuickPick(colors, {
-          placeHolder: "Select text color"
-        });
-        
-      //const color = colors[0]; // 今回は先頭（後で切替可能）
-
-      // const wrapped = `<span style="color: ${pickedColor}">${selectedText}</span>`;
-      // editBuilder.replace(selection, wrapped);
-
-
-
-  //     const color = await vscode.window.showQuickPick(
-  //       ["red", "blue", "green", "orange"],
-  //       { placeHolder: "文字色を選択" }
-  //     );
+      const pickedColor = colors.length === 1 ? colors[0] : await vscode.window.showQuickPick(colors, {
+        placeHolder: "Select text color"
+      });
 
       const replaced = `<span style="color:${pickedColor}">${selectedText}</span>`;
 
       editor.edit(editBuilder => {
         editBuilder.replace(targetRange, replaced);
       });
-
-
 
     }
   });
